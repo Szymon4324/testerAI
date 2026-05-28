@@ -1,0 +1,35 @@
+# Tester AI
+
+Projekt automatyzacji testów wykorzystujący sztuczną inteligencję. Skrypt używa biblioteki [Stagehand](https://github.com/browserbasehq/stagehand) oraz modelu **Google Gemini** do automatycznego nawigowania po aplikacji webowej i weryfikacji jej poprawnego działania.
+
+## Funkcjonalności
+
+Tester automatycznie wykonuje kroki, które zostaną mu podane w programie. Dzięki wykorzystaniu sztucznej inteligencji agent potrafi samodzielnie interpretować polecenia tekstowe, klikać odpowiednie elementy interfejsu oraz sprawdzać stan aplikacji.
+
+## Wymagania
+
+* **Node.js** (w wersji 18 lub nowszej).
+* Działająca lokalnie aplikacja, którą chcesz przetestować.
+
+## Instalacja i konfiguracja środowiska
+
+1. Sklonuj repozytorium i przejdź do głównego katalogu projektu.
+2. Zainstaluj wymagane zależności:
+   
+   ```bash
+   npm install
+   ```
+
+3. Utwórz plik `.env` w głównym katalogu projektu. Podaj w nim klucz API dla modelu Google Gemini, aby agent mógł poprawnie działać:
+
+   ```env
+   GOOGLE_GENERATIVE_AI_API_KEY=twoj_klucz_api
+   ```
+
+# Wykonanie testu
+
+Aby wykonać test, należy uruchomić aplikacje na serwerze lokalnym i uruchomić program komendą:
+
+```bash
+npx tsx agent.ts
+```
