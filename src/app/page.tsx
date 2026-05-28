@@ -1,66 +1,115 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from "react";
 import styles from "./page.module.css";
 
-export default function Home() {
+interface StepResult {
+  step: string;
+  status: string;
+  details: unknown;
+}
+
+interface TestResponse {
+  success: boolean;
+  error?: string;
+  results: StepResult[];
+}
+
+export default function TesterPanel() {
+  const [url, setUrl] = useState<string>("http://localhost:3000/");
+  const [steps, setSteps] = useState<string[]>([""]); 
+  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const [results, setResults] = useState<TestResponse | null>(null);
+
+  const handleAddStep = () => setSteps([...steps, ""]);
+
+  const handleStepChange = (index: number, value: string) => {
+    const newSteps = [...steps];
+    newSteps[index] = value;
+    setSteps(newSteps);
+  };
+
+  const runTest = async () => {
+    const filteredSteps = steps.filter((s: string) => s.trim() !== "");
+
+    if (filteredSteps.length === 0) {
+      alert("Wpisz przynajmniej jeden krok przed uruchomieniem testu!");
+      return;
+    }
+
+    setIsRunning(true);
+    setResults(null);
+
+    try {
+      const response = await fetch("http://localhost:3001/api/run-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          steps: filteredSteps,
+        }),
+      });
+
+      const data = (await response.json()) as TestResponse;
+      setResults(data);
+    } catch (error) {
+      console.error(error);
+      alert("Wystąpił błąd podczas łączenia z API");
+    } finally {
+      setIsRunning(false);
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className={styles.container}>
+      <h1 className={styles.title}>Panel Testera AI </h1>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label}>URL aplikacji do testowania:</label>
+        <input
+          type="text"
+          className={styles.input}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="np. http://localhost:3000/"
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label}>Kroki testowe (Prompty):</label>
+        {steps.map((step, index) => (
+          <div key={index} className={styles.stepRow}>
+            <span className={styles.stepNumber}>{index + 1}.</span>
+            <input
+              type="text"
+              className={styles.input}
+              value={step}
+              onChange={(e) => handleStepChange(index, e.target.value)}
+              placeholder="Np. Wpisz 'Kraków' w pole wyszukiwania..."
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+        ))}
+        <button className={styles.addButton} onClick={handleAddStep}>
+          + Dodaj kolejny krok
+        </button>
+      </div>
+
+      <button
+        className={styles.runButton}
+        onClick={runTest}
+        disabled={isRunning}
+      >
+        {isRunning ? " Trwa testowanie..." : " Uruchom test"}
+      </button>
+
+      {results && (
+        <div className={styles.resultsArea}>
+          <h3 className={styles.resultsTitle}>Wynik testu:</h3>
+          <pre className={styles.jsonOutput}>
+            {JSON.stringify(results, null, 2)}
+          </pre>
         </div>
-      </main>
+      )}
     </div>
   );
 }
